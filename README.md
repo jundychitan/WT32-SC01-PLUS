@@ -133,6 +133,8 @@ and GPIO17/18 (the controller's RS485 pins) are LCD data lines.
 ## 5. Using it
 
 * **Touch:** tap a tile to switch. Slide off it before letting go to cancel. Swipe or use `<` `>` to turn pages.
+* **Info page:** Wi-Fi network and signal strength (updated every 2 s), web address, MQTT status, ID and firmware. Excellent is
+  -55 dBm or better, Good -67, Fair -78, below that Weak.
 * **Blank screen:** the screen goes blank after 1 minute without a touch. The first touch only wakes it, wherever you
   touch; the next one switches. Change the time, or dim instead of blanking, in Config → Touchscreen.
 * **Switch list:** up to 32 relays. Untick *Show* to hide one without losing its settings. A blank name follows the

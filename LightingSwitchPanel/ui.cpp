@@ -171,6 +171,22 @@ static void line(int& y, const char* name, const String& value, uint32_t color =
   y += 25;
 }
 
+// WiFi signal: bars, a word and dBm. Same levels as the scan list in the web UI.
+static void drawSignal(int y, int rssi) {
+  int level = rssi >= -55 ? 4 : rssi >= -67 ? 3 : rssi >= -78 ? 2 : 1;
+  static const char* WORD[] = {"Weak", "Fair", "Good", "Excellent"};
+  uint32_t color = level >= 3 ? C_ONLINE : level == 2 ? 0xFBBF24u : C_BAD;
+  tft.fillRect(112, y - 11, 198, 23, C_BG);
+  for (int i = 0; i < 4; i++) {
+    int h = 5 + i * 4;
+    tft.fillRect(112 + i * 7, y + 8 - h, 5, h, i < level ? color : C_LINE);
+  }
+  tft.setTextDatum(middle_left);
+  tft.setFont(&fonts::FreeSans9pt7b);
+  tft.setTextColor(C_TXT);
+  tft.drawString((String(WORD[level - 1]) + ", " + rssi + " dBm").c_str(), 146, y);
+}
+
 // Shown on the info page and instead of an empty switch page: how to reach the web UI.
 static void drawInfo(bool empty) {
   static String shown;
@@ -178,7 +194,16 @@ static void drawInfo(bool empty) {
   bool ap = networkApActive(), mq = mqttConnected();
   bool defPass = g_cfg.apPass == AP_DEFAULT_PASSWORD;     // a changed password is never displayed
   String key = ip + ssid + ap + mq + empty;
-  if (!s_full && key == shown) return;
+  static int signalY = 0, shownRssi = 0;                  // signalY 0 = no signal row
+  static uint32_t rssiAt = 0;
+  if (!s_full && key == shown) {
+    if (signalY && millis() - rssiAt >= 2000) {           // redraw only this row: no flicker
+      rssiAt = millis();
+      int rssi = networkRssi();                           // 0 = just disconnected
+      if (rssi && rssi != shownRssi) drawSignal(signalY, shownRssi = rssi);
+    }
+    return;
+  }
   shown = key;
   tft.fillRect(0, TOP, W, H - TOP, C_BG);
   int y = TOP + 22;
@@ -191,6 +216,13 @@ static void drawInfo(bool empty) {
     y += 52;
   }
   line(y, "WiFi", ssid.length() ? ssid : String("not connected"), ssid.length() ? C_TXT : C_BAD);
+  signalY = 0;
+  if (int rssi = networkRssi()) {
+    signalY = y;
+    line(y, "Signal", "");
+    drawSignal(signalY, shownRssi = rssi);
+    rssiAt = millis();
+  }
   if (ip.length()) {
     line(y, "Web page", "http://" + ip);
     line(y, "or", "http://" + g_cfg.deviceId + ".local");

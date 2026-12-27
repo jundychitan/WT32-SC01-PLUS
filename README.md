@@ -132,10 +132,11 @@ and GPIO17/18 (the controller's RS485 pins) are LCD data lines.
 ## 5. Using it
 
 * **Touch:** tap a tile to switch. Slide off it before letting go to cancel. Swipe or use `<` `>` to turn pages.
-* **Dimmed screen:** the first touch only wakes it.
+* **Blank screen:** the screen goes blank after 1 minute without a touch. The first touch only wakes it, wherever you
+  touch; the next one switches. Change the time, or dim instead of blanking, in Config → Touchscreen.
 * **Switch list:** up to 32 relays. Untick *Show* to hide one without losing its settings. A blank name follows the
   controller's own relay name. Names are at most 24 characters. The screen font has no accents, so `ñ` shows as `n`.
-* **Display:** 4 to 12 tiles per page, brightness, dimming, 180° rotation. Applied without a reboot.
+* **Display:** 4 to 12 tiles per page, brightness, blanking, 180° rotation. Applied without a reboot.
 * **Wi-Fi:** up to 5 networks; the strongest in range is used, and the others are tried when it is lost. A static IP
   applies to network 1 only. The setup AP turns off 5 minutes after boot if connected, and returns after 60 s without Wi-Fi.
 * **Roles:** *User* can operate switches from the web Dashboard; *Admin* can also change settings.

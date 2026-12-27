@@ -149,9 +149,9 @@ border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--
     <option value="2x3">6 (2 wide x 3)</option><option value="3x3">9 (3 x 3)</option><option value="4x3">12 (4 x 3, smallest)</option></select></div>
    <div><label class="f">Mounting</label><select class="w" name="flip"><option value="0">Normal</option><option value="1">Rotated 180&deg;</option></select></div>
    <div><label class="f">Brightness (10-100 %)</label><input class="w" name="bri" type="number" min="10" max="100" required></div>
-   <div><label class="f">Dim after (seconds, 0 = never)</label><input class="w" name="dimS" type="number" min="0" max="3600" required></div>
-   <div><label class="f">Dimmed brightness (% of normal, 0 = off)</label><input class="w" name="dim" type="number" min="0" max="100" required></div>
-  </div><div class="mut" style="margin-top:8px">Applied at once. The first touch on a dimmed screen only wakes it.</div>
+   <div><label class="f">Blank the screen after (seconds without a touch, 0 = never)</label><input class="w" name="dimS" type="number" min="0" max="3600" required></div>
+   <div><label class="f">Brightness while idle (0 = blank, or % of normal to only dim)</label><input class="w" name="dim" type="number" min="0" max="100" required></div>
+  </div><div class="mut" style="margin-top:8px">Applied at once. The first touch on a blank or dimmed screen only wakes it.</div>
   <div class="msg" id="dispMsg"></div></form>
 
  <form class="card" id="cfgForm"><h2>Device configuration <button class="b">Save &amp; reboot</button></h2>

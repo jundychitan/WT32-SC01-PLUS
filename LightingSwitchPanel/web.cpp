@@ -280,8 +280,8 @@ static void handleDisplay(AsyncWebServerRequest* r) {
       dim = param(r, "dim").toInt(), dimS = param(r, "dimS").toInt();
   if (cols < 2 || cols > 4 || rows < 2 || rows > 3) return sendErr(r, 400, "layout must be 2-4 columns and 2-3 rows");
   if (bri < 10 || bri > 100) return sendErr(r, 400, "brightness must be 10-100 %");
-  if (dim < 0 || dim > 100)  return sendErr(r, 400, "dimmed brightness must be 0-100 %");
-  if (dimS != 0 && (dimS < 5 || dimS > 3600)) return sendErr(r, 400, "dim after must be 5-3600 s, or 0 for never");
+  if (dim < 0 || dim > 100)  return sendErr(r, 400, "idle brightness must be 0-100 %");
+  if (dimS != 0 && (dimS < 5 || dimS > 3600)) return sendErr(r, 400, "blank after must be 5-3600 s, or 0 for never");
   DisplaySettings d;
   d.cols = cols; d.rows = rows; d.brightness = bri; d.dimLevel = dim; d.dimAfterS = dimS;
   d.flip = param(r, "flip") == "1";

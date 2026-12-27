@@ -109,8 +109,8 @@ static void loadDisplay() {
   d.cols       = p.getUChar("cols", 3);
   d.rows       = p.getUChar("rows", 2);
   d.brightness = p.getUChar("bri", 80);
-  d.dimLevel   = p.getUChar("dim", 10);
-  d.dimAfterS  = p.getUShort("dimS", 60);
+  d.dimLevel   = p.getUChar("dim", 0);       // blank...
+  d.dimAfterS  = p.getUShort("dimS", 60);    // ...after 1 minute
   d.flip       = p.getBool("flip", false);
   p.end();
   g_disp = cleanDisplay(d);

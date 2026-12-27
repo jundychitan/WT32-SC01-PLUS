@@ -33,8 +33,8 @@ struct DeviceSettings {
 struct DisplaySettings {
   uint8_t  cols, rows;      // tiles per page: 2-4 x 2-3
   uint8_t  brightness;      // 10-100 %
-  uint8_t  dimLevel;        // 0-100 %, 0 = screen off
-  uint16_t dimAfterS;       // 0 = never
+  uint8_t  dimLevel;        // brightness when idle: 0 = blank (default), else % of normal
+  uint16_t dimAfterS;       // idle time before that; 0 = never
   bool     flip;            // rotate 180 degrees
 };
 

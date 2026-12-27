@@ -93,6 +93,9 @@ border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--
 .net .bars{font-family:monospace;letter-spacing:-2px;margin-right:8px;color:#4ade80}.net .meta{color:var(--mut);font-size:12px;white-space:nowrap}
 #wifiList{max-height:260px;overflow-y:auto;margin-top:6px}
 .adm{display:none}body.admin .adm{display:block}body.admin a.adm{display:inline-block}
+#wait{max-width:460px;margin:12vh auto 0;padding:0 20px;text-align:center}#wait a{color:#93c5fd}
+#wait .spin{width:44px;height:44px;margin:24px auto;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 #dashGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .relay:disabled{cursor:not-allowed;opacity:.6}.relay .why{color:#f87171;font-size:13px}
 .swrow,.wrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -441,12 +444,48 @@ $('dispForm').onsubmit=async e=>{e.preventDefault();const f=e.target,[cols,rows]
 $('cfgForm').onsubmit=async e=>{e.preventDefault();
   const ipErr=ipCheck();if(ipErr){msg('ipMsg',ipErr,1);msg('cfgMsg',ipErr,1);return;}msg('ipMsg','');
   if(!nets.length&&!confirm('No WiFi network is listed: the panel will only be reachable on its own setup AP. Continue?'))return;
-  if(!confirm('Save configuration and reboot?'))return;
+  if(!confirm('Save configuration and reboot?'+lostSw()))return;
   const fd=new FormData(e.target);fd.set('wifi',JSON.stringify(nets.map(n=>({ssid:n.ssid,pass:n.pass,open:n.open}))));
-  try{const j=await api('/api/config',Object.fromEntries(fd));msg('cfgMsg',`Saved. Rebooting... reconnect at http://${j.deviceId}.local`+(fd.get('ipMode')==='static'?` or http://${fd.get('ipAddr').trim()}`:''));}
+  try{const j=await api('/api/config',Object.fromEntries(fd));
+    waitRestart('Saved. Rebooting...',['http://'+j.deviceId+'.local',fd.get('ipMode')==='static'?'http://'+fd.get('ipAddr').trim():'']);}
   catch(err){msg('cfgMsg',err.message,1);}};
-async function sys(what){if(!confirm(what==='reboot'?'Reboot now?':'ERASE ALL SETTINGS and reboot?'))return;
-  try{await api('/api/'+what,{});alert('Rebooting...');}catch(e){alert(e.message);}}
+const lostSw=()=>swDirty?'\n\nUnsaved changes to the switch list will be lost.':'';
+async function sys(what){const reset=what==='factory-reset';
+  if(!confirm((reset?'ERASE ALL SETTINGS and reboot?':'Reboot now?')+lostSw()))return;
+  try{await api('/api/'+what,{});waitRestart(reset?'Settings erased. Rebooting...':'Rebooting...',[reset?'http://192.168.4.1':'http://'+S.id+'.local'],reset);}catch(e){alert(e.message);}}
+
+// ---------- restart ----------
+// Leave the app, wait until the panel is back, then open its login page. The panel may return at another
+// address (new Device ID or static IP), so those are tried as well as the current one.
+function waitRestart(title,others,reset){
+  busy=true;swDirty=false;                    // stops the 2 s refresh
+  const t0=Date.now(),here=location.origin,ap=esc(S.mac);
+  const urls=[...new Set([...others,location.hostname.endsWith('.local')&&S.ip&&!reset?'http://'+S.ip:''])].filter(u=>u&&u!==here);
+  document.title='Rebooting...';
+  document.body.innerHTML=`<div id="wait" role="status"><img class="hlogo" src="/logo.png" alt="DEC"><h2>${title}</h2>
+    <div>Reconnect at ${others.filter(u=>u).map(u=>`<a href="${esc(u)}/login">${esc(u)}</a>`).join(' or ')}</div>
+    <div class="spin"></div><div class="mut">The login page opens by itself when the panel is ready. This can take up to a minute.</div>
+    ${reset?`<p>Join the panel's setup WiFi <b>${ap}</b> (password 12345678) to continue.</p>`:''}
+    <div id="waitHelp" style="display:none"><p>This is taking longer than usual. Still trying...</p>
+     <p class="mut">Check that this device is on the same network as the panel, then try
+      ${[here,...urls].map(u=>`<a href="${esc(u)}/login">${esc(u)}</a>`).join(' or ')}.<br>The panel's Info page shows its address.
+      If it can't join your WiFi, connect to its setup WiFi <b>${ap}</b> and open <a href="http://192.168.4.1/login">http://192.168.4.1</a>.</p></div></div>`;
+  let done=false;
+  const go=u=>{if(!done){done=true;location.replace(u+'/login');}};
+  // Same address: sessions are lost in a restart, so "login required" proves that it has restarted.
+  const tryHere=async()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+    try{if((await fetch('/api/state',{cache:'no-store',signal:c.signal})).status===401)go(here);}catch(e){}clearTimeout(t);};
+  // Other address: the browser only lets us load an image from it, so look for the panel's logo.
+  const tryOther=u=>new Promise(ok=>{const i=new Image(),t=setTimeout(()=>{i.src='';ok();},4000);
+    i.onload=()=>{clearTimeout(t);if(i.naturalWidth===240)go(u);ok();};i.onerror=()=>{clearTimeout(t);ok();};i.src=u+'/logo.png?'+Date.now();});
+  const poll=async()=>{
+    if(Date.now()-t0>45000)$('waitHelp').style.display='';
+    await tryHere();
+    if(!done)await Promise.all(urls.map(tryOther));
+    if(!done)setTimeout(poll,2000);};
+  setTimeout(poll,5000);                      // it restarts 1.5 s after answering: no old replies by then
+}
+
 // ---------- users ----------
 async function loadUsers(){try{const u=await api('/api/users');
   const me=S&&S.user;

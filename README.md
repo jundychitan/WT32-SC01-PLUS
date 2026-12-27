@@ -123,7 +123,8 @@ and GPIO17/18 (the controller's RS485 pins) are LCD data lines.
 2. Power up. The screen shows the setup Wi-Fi (name = MAC address, password `12345678`) and a QR code to join it.
 3. Open `http://192.168.4.1` and log in as **admin / admin**.
 4. **Config:** scan and add your Wi-Fi network(s), enter the broker and the `panel` login, set the timezone, then
-   *Save & reboot*.
+   *Save & reboot*. The page waits for the panel to restart, then opens its login page. If the panel moved to another
+   network than your phone or PC, join that network first; the page keeps trying.
 5. The screen's **Info** page now shows the new address, with a QR code. Open it; on **Switches**, tick the relays you
    want, name and order them, and click **Save**. They appear on the screen at once.
 6. Change the admin password (**Account**), and the setup AP password (**Config**; once changed it is no longer shown on
